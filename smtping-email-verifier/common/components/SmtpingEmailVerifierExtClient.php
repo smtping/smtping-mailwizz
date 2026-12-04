@@ -9,7 +9,7 @@ class SmtpingEmailVerifierExtClient
     const USER_AGENT = 'smtping-mailwizz/1.0.2';
     const BULK_MAX = 100000;
 
-    const SAFE = ['valid', 'alias'];
+    const SAFE = ['valid', 'alias', 'valid_catchall'];
     const AVOID = ['invalid', 'spamtrap', 'disposable', 'blacklisted', 'complainer', 'spambot', 'inbox_full', 'no_reply'];
 
     /** @var string */

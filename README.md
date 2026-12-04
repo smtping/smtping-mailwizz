@@ -21,7 +21,7 @@ Requires MailWizz 2.0 or later, PHP 7.4 or later with cURL.
 
 | band | statuses | default action |
 | --- | --- | --- |
-| `safe` | valid, alias | accepted |
+| `safe` | valid, valid_catchall, alias | accepted |
 | `avoid` | invalid, spamtrap, disposable, blacklisted, complainer, spambot, inbox_full | blocked |
 | `judgement` | catch_all, unknown, risky_legacy, role and others | accepted (blocked if you choose "Avoid and judgement") |
 
