@@ -33,7 +33,7 @@ $e = function ($v) { return CHtml::encode((string)$v); };
             <label>Addresses to block</label>
             <?php echo CHtml::dropDownList('block_bands', $ext->getOption('block_bands', 'avoid'), [
                 'avoid'           => 'Avoid only: invalid, spamtrap, disposable, blacklisted, complainer, spambot, inbox_full',
-                'avoid_judgement' => 'Avoid and judgement: also catch-all, unknown, role',
+                'avoid_judgement' => 'Avoid and judgement: also catch-all, unknown, risky legacy, role',
             ], ['class' => 'form-control']); ?>
         </div>
         <div class="form-group">
