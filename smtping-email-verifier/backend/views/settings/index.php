@@ -90,3 +90,20 @@ $e = function ($v) { return CHtml::encode((string)$v); };
         <p class="text-muted" style="margin-top:12px">Stored results: safe <?php echo (int)$stats['safe']; ?>, judgement <?php echo (int)$stats['judgement']; ?>, avoid <?php echo (int)$stats['avoid']; ?>.</p>
     </div>
 </div>
+
+<div class="box box-primary borderless">
+    <div class="box-header"><h3 class="box-title">Quick checks</h3></div>
+    <div class="box-body">
+        <p>Run one check by hand. Nothing is stored or blacklisted, and your subscribers are not changed.</p>
+        <ul>
+            <li><strong>Offline check</strong> (email): looks the address up in SMTPing lists and earlier verifications, without connecting to the mail server. 1 credit for a reject or an earlier verdict, free when unknown.</li>
+            <li><strong>Catch-all check</strong> (domain or email): tells whether the domain accepts every address. 1 credit, free when the answer is cached or unknown.</li>
+        </ul>
+        <?php echo CHtml::beginForm($url, 'post', ['class' => 'form-inline']); ?>
+        <?php echo CHtml::hiddenField('smtping_action', 'offline_check', ['id' => 'smtping_check_action']); ?>
+        <input type="text" name="check_value" class="form-control" style="min-width:280px" placeholder="name@example.com or example.com">
+        <button type="submit" name="smtping_action" value="offline_check" class="btn btn-default btn-flat">Offline check</button>
+        <button type="submit" name="smtping_action" value="catchall_check" class="btn btn-default btn-flat">Catch-all check</button>
+        <?php echo CHtml::endForm(); ?>
+    </div>
+</div>

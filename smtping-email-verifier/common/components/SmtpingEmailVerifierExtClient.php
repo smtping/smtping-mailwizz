@@ -6,7 +6,7 @@
 class SmtpingEmailVerifierExtClient
 {
     const BASE_URL = 'https://api.smtping.com/api/v1';
-    const USER_AGENT = 'smtping-mailwizz/1.0.3';
+    const USER_AGENT = 'smtping-mailwizz/1.1.0';
     const BULK_MAX = 100000;
 
     const SAFE = ['valid', 'alias', 'valid_catchall'];
@@ -48,6 +48,33 @@ class SmtpingEmailVerifierExtClient
         $r = $this->request('POST', '/verify/single', ['email' => $email]);
         $status = (string)($r['status'] ?? 'unknown');
         return ['status' => $status, 'band' => self::bandOf($r)];
+    }
+
+    /**
+     * Offline check: lists and earlier verdicts only, no SMTP connection.
+     * 1 credit for a reject or an earlier verdict, free when unknown. Returns the API JSON unchanged.
+     */
+    public function verifyOffline(string $email): array
+    {
+        $email = trim($email);
+        if ($email === '') {
+            throw new InvalidArgumentException('Email is required.');
+        }
+        return $this->request('POST', '/verify/offline', ['email' => $email]);
+    }
+
+    /**
+     * Catch-all check of a domain, or of the domain of an email address.
+     * 1 credit, free when cached or unknown. Returns the API JSON unchanged.
+     */
+    public function checkCatchall(string $domainOrEmail): array
+    {
+        $value = trim($domainOrEmail);
+        if ($value === '') {
+            throw new InvalidArgumentException('Domain or email is required.');
+        }
+        $body = strpos($value, '@') !== false ? ['email' => $value] : ['domain' => $value];
+        return $this->request('POST', '/checks/catchall', $body);
     }
 
     /**
