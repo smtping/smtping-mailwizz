@@ -23,6 +23,10 @@ class SmtpingEmailVerifierExtBackendSettingsController extends ExtensionControll
                     $this->fetchJob($ext, (string)request()->getPost('job_id', ''));
                 } elseif ($action === 'forget') {
                     $this->forgetJob($ext, (string)request()->getPost('job_id', ''));
+                } elseif ($action === 'offline_check') {
+                    $this->offlineCheck($ext, (string)request()->getPost('check_value', ''));
+                } elseif ($action === 'catchall_check') {
+                    $this->catchallCheck($ext, (string)request()->getPost('check_value', ''));
                 }
             } catch (Exception $e) {
                 notify()->addError('SMTPing: ' . $e->getMessage());
@@ -146,6 +150,42 @@ class SmtpingEmailVerifierExtBackendSettingsController extends ExtensionControll
             notify()->addInfo(sprintf('Job still %s: %d of %d processed.', strtolower($status), (int)($state['processedEmails'] ?? 0), (int)$jobs[$jobId]['count']));
         }
         $ext->setOption('jobs', json_encode($jobs));
+    }
+
+    private function offlineCheck(SmtpingEmailVerifierExt $ext, string $email): void
+    {
+        if ($ext->getApiKey() === '') {
+            throw new Exception('Save your API key first.');
+        }
+        $r = $ext->getClient(30)->verifyOffline($email);
+        $reasons = isset($r['reasons']) && is_array($r['reasons']) ? implode(', ', $r['reasons']) : '';
+        notify()->addInfo(CHtml::encode(sprintf(
+            'Offline check of %s: %s%s, source %s%s. Credits charged: %d, remaining: %s.',
+            (string)($r['email'] ?? trim($email)),
+            (string)($r['status'] ?? 'unknown'),
+            $reasons !== '' ? ' (' . $reasons . ')' : '',
+            (string)($r['source'] ?? 'none'),
+            !empty($r['verifiedAt']) ? ', verified ' . $r['verifiedAt'] : '',
+            (int)($r['creditsCharged'] ?? 0),
+            (string)($r['remainingCredits'] ?? '?')
+        )));
+    }
+
+    private function catchallCheck(SmtpingEmailVerifierExt $ext, string $value): void
+    {
+        if ($ext->getApiKey() === '') {
+            throw new Exception('Save your API key first.');
+        }
+        $r = $ext->getClient(30)->checkCatchall($value);
+        notify()->addInfo(CHtml::encode(sprintf(
+            'Catch-all check of %s: %s, source %s%s. Credits charged: %d, remaining: %s.',
+            (string)($r['domain'] ?? trim($value)),
+            (string)($r['result'] ?? 'unknown'),
+            (string)($r['source'] ?? 'none'),
+            !empty($r['checkedAt']) ? ', checked ' . $r['checkedAt'] : '',
+            (int)($r['creditsCharged'] ?? 0),
+            (string)($r['remainingCredits'] ?? '?')
+        )));
     }
 
     private function forgetJob(SmtpingEmailVerifierExt $ext, string $jobId): void
