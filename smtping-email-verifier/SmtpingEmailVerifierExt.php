@@ -3,8 +3,8 @@
 /**
  * SMTPing Email Verifier for MailWizz 2.x
  *
- * Checks new subscribers and list imports with the SMTPing API and treats risky
- * addresses as blacklisted. Existing lists can be verified in bulk from the
+ * Checks new subscribers and list imports with the SMTPing API and treats
+ * addresses in the blocked bands as blacklisted. Existing lists can be verified in bulk from the
  * extension settings page.
  */
 
@@ -14,8 +14,8 @@ require_once __DIR__ . '/common/components/SmtpingEmailVerifierExtCache.php';
 class SmtpingEmailVerifierExt extends ExtensionInit
 {
     public $name = 'SMTPing Email Verifier';
-    public $description = 'Block invalid, spamtrap, disposable and other risky addresses on subscribe and import, and verify existing lists in bulk with SMTPing.';
-    public $version = '1.1.0';
+    public $description = 'Block invalid, spamtrap, disposable and other harmful addresses on subscribe and import, and verify existing lists in bulk with SMTPing.';
+    public $version = '1.1.1';
     public $minAppVersion = '2.0.0';
     public $author = 'SMTPing';
     public $website = 'https://smtping.com/';

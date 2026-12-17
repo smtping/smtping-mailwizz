@@ -6,7 +6,7 @@
 class SmtpingEmailVerifierExtClient
 {
     const BASE_URL = 'https://api.smtping.com/api/v1';
-    const USER_AGENT = 'smtping-mailwizz/1.1.0';
+    const USER_AGENT = 'smtping-mailwizz/1.1.1';
     const BULK_MAX = 100000;
 
     const SAFE = ['valid', 'alias', 'valid_catchall'];
@@ -32,6 +32,7 @@ class SmtpingEmailVerifierExtClient
         if (in_array($status, self::AVOID, true)) {
             return 'avoid';
         }
+        // catch_all, risky, risky_legacy, unknown, and any verdict added to the API later.
         return 'judgement';
     }
 
