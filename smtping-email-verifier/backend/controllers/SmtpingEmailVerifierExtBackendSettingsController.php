@@ -145,7 +145,11 @@ class SmtpingEmailVerifierExtBackendSettingsController extends ExtensionControll
             }
             $jobs[$jobId]['status'] = 'Done';
             $jobs[$jobId]['result'] = $counts;
-            notify()->addSuccess(sprintf('Results applied. safe: %d, judgement: %d, avoid: %d. Blocked addresses were added to the email blacklist.', $counts['safe'], $counts['judgement'], $counts['avoid']));
+            $resolved = SmtpingEmailVerifierExtClient::catchallResolved($state);
+            if ($resolved !== '') {
+                $jobs[$jobId]['resolved'] = $resolved;
+            }
+            notify()->addSuccess(sprintf('Results applied. safe: %d, judgement: %d, avoid: %d. %sBlocked addresses were added to the email blacklist.', $counts['safe'], $counts['judgement'], $counts['avoid'], $resolved !== '' ? $resolved . ' (already included in the counts above). ' : ''));
         } else {
             notify()->addInfo(sprintf('Job still %s: %d of %d processed.', strtolower($status), (int)($state['processedEmails'] ?? 0), (int)$jobs[$jobId]['count']));
         }

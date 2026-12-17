@@ -26,3 +26,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ github.event.release.tag_name }}" smtping-email-verifier.zip --clobber
+
+  behaviour:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.2']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, mbstring, pdo_mysql, pdo_sqlite
+      - name: The plugin's code against a fake API, today's answer and an older one
+        env:
+          API: http://127.0.0.1:8099
+          DB_USER: root
+          DB_PASSWORD: root
+        run: |
+          composer install --working-dir=tests --no-interaction --no-progress --quiet
+          PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8099 tests/fake-api.php > /tmp/api.log 2>&1 &
+          sudo systemctl start mysql
+          mysql -h 127.0.0.1 -uroot -proot -e 'CREATE DATABASE smtping_test'
+          php tests/run.php
