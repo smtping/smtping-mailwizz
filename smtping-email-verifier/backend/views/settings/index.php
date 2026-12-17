@@ -69,7 +69,7 @@ $e = function ($v) { return CHtml::encode((string)$v); };
                     <td><?php echo (int)$j['count']; ?></td>
                     <td><?php echo $e($j['created']); ?></td>
                     <td><?php echo $e($j['status']); ?></td>
-                    <td><?php echo isset($j['result']) ? sprintf('safe %d, judgement %d, avoid %d', $j['result']['safe'], $j['result']['judgement'], $j['result']['avoid']) : ''; ?></td>
+                    <td><?php echo isset($j['result']) ? sprintf('safe %d, judgement %d, avoid %d', $j['result']['safe'], $j['result']['judgement'], $j['result']['avoid']) : ''; ?><?php if (!empty($j['resolved'])) { ?><br><small class="text-muted"><?php echo $e($j['resolved']); ?></small><?php } ?></td>
                     <td>
                         <?php echo CHtml::beginForm($url, 'post', ['style' => 'display:inline']); ?>
                         <?php echo CHtml::hiddenField('job_id', $id); ?>

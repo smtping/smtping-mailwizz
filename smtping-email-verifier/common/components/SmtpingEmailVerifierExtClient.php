@@ -6,9 +6,10 @@
 class SmtpingEmailVerifierExtClient
 {
     const BASE_URL = 'https://api.smtping.com/api/v1';
-    const USER_AGENT = 'smtping-mailwizz/1.1.1';
+    const USER_AGENT = 'smtping-mailwizz/1.2.0';
     const BULK_MAX = 100000;
 
+    // valid_catchall is retired; it is kept here only so older results stay in the safe band.
     const SAFE = ['valid', 'alias', 'valid_catchall'];
     const AVOID = ['invalid', 'spamtrap', 'disposable', 'blacklisted', 'complainer', 'spambot', 'inbox_full', 'no_reply'];
 
@@ -41,6 +42,16 @@ class SmtpingEmailVerifierExtClient
     {
         $band = $row['band'] ?? null;
         return in_array($band, ['safe', 'avoid', 'judgement'], true) ? $band : self::band(isset($row['status']) ? (string)$row['status'] : null);
+    }
+
+    /** "Catch-all resolved: 168 valid, 850 invalid" from a bulk job, or '' when the API gives no counts (older jobs). */
+    public static function catchallResolved(array $state): string
+    {
+        $s = isset($state['summary']) && is_array($state['summary']) ? $state['summary'] : [];
+        if (!isset($s['catchAllResolvedValid'], $s['catchAllResolvedInvalid'])) {
+            return '';
+        }
+        return sprintf('Catch-all resolved: %d valid, %d invalid', (int)$s['catchAllResolvedValid'], (int)$s['catchAllResolvedInvalid']);
     }
 
     /** @return array{status: string, band: string} */
