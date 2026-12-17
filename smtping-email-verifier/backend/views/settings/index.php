@@ -22,7 +22,7 @@ $e = function ($v) { return CHtml::encode((string)$v); };
         </div>
         <div class="form-group">
             <label><?php echo CHtml::checkBox('enabled', (int)$ext->getOption('enabled', 0) === 1, ['value' => 1]); ?> Check new subscribers and imports</label>
-            <div class="help-block">Subscribe forms, the API and list imports. Risky addresses are refused as blacklisted. If SMTPing cannot be reached, the address goes through.</div>
+            <div class="help-block">Subscribe forms, the API and list imports. Addresses in the bands you block below are refused as blacklisted. If SMTPing cannot be reached, the address goes through.</div>
         </div>
         <div class="form-group">
             <label>Form check timeout (seconds)</label>
@@ -32,8 +32,8 @@ $e = function ($v) { return CHtml::encode((string)$v); };
         <div class="form-group">
             <label>Addresses to block</label>
             <?php echo CHtml::dropDownList('block_bands', $ext->getOption('block_bands', 'avoid'), [
-                'avoid'           => 'Avoid only: invalid, spamtrap, disposable, blacklisted, complainer, spambot, inbox_full',
-                'avoid_judgement' => 'Avoid and judgement: also catch-all, unknown, risky legacy, role',
+                'avoid'           => 'Avoid only: invalid, spamtrap, disposable, blacklisted, complainer, spambot, inbox_full, no_reply',
+                'avoid_judgement' => 'Avoid and judgement: also catch-all, risky, risky legacy, unknown, role',
             ], ['class' => 'form-control']); ?>
         </div>
         <div class="form-group">
