@@ -45,6 +45,7 @@ Quick checks in the settings page:
 
 ## Changelog
 
+- **1.2.1**: a list is never created twice: after a timeout, a cut connection or a 500, 502 or 504 error, the request used to be sent again although the API could already have received it.
 - **1.2.0** (2026-12-17):
   - New verdict `risky`, in the judgement band like `catchall`: We tried to check this mailbox, but its mail server could not be reached, refused our check, or accepted the address without any proof. It may exist or not. Charged like every verdict. Only unknown is free. Accepted by default, blocked only if you choose "Avoid and judgement".
   - `unknown` now only means that we could not check the address this time. It stays free.

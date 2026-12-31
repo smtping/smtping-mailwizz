@@ -120,4 +120,21 @@ $said = page($ext, ['smtping_action' => 'fetch', 'job_id' => 'job-1']);
 check('an older list says nothing about resolved catch-alls', 'Results applied. safe: 2, judgement: 1, avoid: 1. Blocked addresses were added to the email blacklist.', $said);
 check('neither does the page', false, strpos(page($ext, []), 'Catch-all resolved'));
 $ext->beforeDelete();
+
+// How many times the API receives a request it answers with this code.
+function received(int $code, callable $call): int
+{
+    @unlink(sys_get_temp_dir().'/smtping-received');
+    try {
+        $call('fail-'.$code);
+    } catch (Exception $e) {
+    }
+
+    return strlen((string) @file_get_contents(sys_get_temp_dir().'/smtping-received'));
+}
+check('a list is created once after 500', 1, received(500, fn ($k) => (new SmtpingEmailVerifierExtClient($k))->createBulk(['ann@example.com'])));
+check('a list is created once after 502', 1, received(502, fn ($k) => (new SmtpingEmailVerifierExtClient($k))->createBulk(['ann@example.com'])));
+check('a list is created once after 504', 1, received(504, fn ($k) => (new SmtpingEmailVerifierExtClient($k))->createBulk(['ann@example.com'])));
+check('it is sent again after 503: nothing was done', 4, received(503, fn ($k) => (new SmtpingEmailVerifierExtClient($k))->createBulk(['ann@example.com'])));
+check('a read is sent again', 4, received(500, fn ($k) => (new SmtpingEmailVerifierExtClient($k))->getBulk('job-1')));
 echo "All good\n";

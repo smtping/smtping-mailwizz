@@ -1,4 +1,12 @@
 <?php
+// The key "fail-502" answers 502 to everything, and counts what it receives.
+if (preg_match('/^fail-(\d+)$/', $_SERVER['HTTP_X_API_KEY'] ?? '', $m)) {
+    file_put_contents(sys_get_temp_dir().'/smtping-received', '+', FILE_APPEND | LOCK_EX);
+    http_response_code((int) $m[1]);
+    echo '{"error":"x"}';
+
+    return;
+}
 // A fake SMTPing API for the tests. The API key chooses the answer: "new" (today) or "old" (a list from before the two
 // catch-all facts: no facts, no counts, a retired verdict, and one row without a band).
 $new = ($_SERVER['HTTP_X_API_KEY'] ?? '') === 'new';

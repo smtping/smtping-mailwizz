@@ -6,7 +6,7 @@
 class SmtpingEmailVerifierExtClient
 {
     const BASE_URL = 'https://api.smtping.com/api/v1';
-    const USER_AGENT = 'smtping-mailwizz/1.2.0';
+    const USER_AGENT = 'smtping-mailwizz/1.2.1';
     const BULK_MAX = 100000;
 
     // valid_catchall is retired; it is kept here only so older results stay in the safe band.
@@ -163,15 +163,19 @@ class SmtpingEmailVerifierExtClient
 
     private function request(string $method, string $path, ?array $body = null, int $maxRetries = 3): array
     {
+        // Only a GET is sent again after a lost answer: a second POST could start, and charge, the same list twice.
+        // 429, 503 and a connection that never opened are safe: nothing was done.
+        $read = $method === 'GET';
         for ($attempt = 0; ; $attempt++) {
             $ch = $this->handle($method, $path, $body);
             $text = curl_exec($ch);
             $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $error = curl_error($ch);
+            $errno = curl_errno($ch);
             curl_close($ch);
 
             if ($text === false) {
-                if ($attempt < $maxRetries) {
+                if (($read || in_array($errno, [CURLE_COULDNT_CONNECT, CURLE_COULDNT_RESOLVE_HOST], true)) && $attempt < $maxRetries) {
                     usleep($this->backoff($attempt + 1));
                     continue;
                 }
@@ -181,7 +185,7 @@ class SmtpingEmailVerifierExtClient
                 $data = json_decode((string)$text, true);
                 return is_array($data) ? $data : [];
             }
-            if (($code === 429 || $code >= 500) && $attempt < $maxRetries) {
+            if (($code === 429 || $code === 503 || ($read && $code >= 500)) && $attempt < $maxRetries) {
                 usleep($this->backoff($attempt + 1));
                 continue;
             }
